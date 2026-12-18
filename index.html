@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>TTD PDF</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f5f1;--fg:#1d1d1b;--mut:#6b6b66;--card:#fff;--line:#dcdad3;--acc:#2f5d50;--accfg:#fff;--soft:#e7efec;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171816;--fg:#ecece8;--mut:#9a9a93;--card:#21221f;--line:#3a3b37;--acc:#6fb39e;--accfg:#10201b;--soft:#26332f}}
+:root[data-theme="dark"]{--bg:#171816;--fg:#ecece8;--mut:#9a9a93;--card:#21221f;--line:#3a3b37;--acc:#6fb39e;--accfg:#10201b;--soft:#26332f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:16px 18px 4px}
+h1{font-size:20px;margin:0}
+header p{margin:2px 0 0;color:var(--mut);font-size:13px}
+main{display:grid;gap:14px;padding:12px 14px 40px;max-width:1100px;margin:0 auto}
+@media(min-width:820px){main{grid-template-columns:340px 1fr;align-items:start}.side{position:sticky;top:12px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+h2{font-size:14px;margin:0 0 10px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+#pad{width:100%;height:170px;background:repeating-linear-gradient(transparent 0 123px,var(--line) 123px 124px),var(--card);border:1px dashed var(--line);border-radius:10px;touch-action:none;cursor:crosshair;display:block}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.row label{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:6px}
+input[type=color]{width:34px;height:30px;border:1px solid var(--line);border-radius:8px;padding:0;background:none}
+input[type=range]{width:90px}
+button,.btn{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--fg);padding:8px 12px;border-radius:10px;cursor:pointer}
+button.pri,.btn.pri{background:var(--acc);color:var(--accfg);border-color:var(--acc);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:6px}
+.sg{position:relative;border:2px solid var(--line);border-radius:10px;height:62px;display:flex;align-items:center;justify-content:center;background:repeating-conic-gradient(var(--soft) 0 25%,transparent 0 50%) 0 0/14px 14px;cursor:pointer}
+.sg.on{border-color:var(--acc)}
+.sg img{max-width:90%;max-height:52px}
+.sg b{position:absolute;top:-7px;right:-7px;width:20px;height:20px;border-radius:50%;background:var(--card);border:1px solid var(--line);font-size:12px;line-height:18px;text-align:center}
+.hint{color:var(--mut);font-size:13px;margin:8px 0 0}
+#drop{display:block;text-align:center;border:2px dashed var(--line);border-radius:14px;padding:34px 14px;cursor:pointer;color:var(--mut)}
+#pages{display:grid;gap:12px;margin-top:12px}
+.pg{position:relative;border:1px solid var(--line);box-shadow:0 1px 6px #0002;background:#fff;line-height:0}
+.pg canvas{width:100%;height:auto;display:block;cursor:copy}
+.ph{position:absolute;border:1.5px dashed var(--acc);touch-action:none;cursor:move;line-height:0}
+.ph img{width:100%;display:block;pointer-events:none}
+.ph .x,.ph .rs{position:absolute;width:22px;height:22px;border-radius:50%;background:var(--acc);color:var(--accfg);font:700 13px/22px system-ui;text-align:center}
+.ph .x{top:-11px;right:-11px;cursor:pointer}
+.ph .rs{bottom:-11px;right:-11px;cursor:nwse-resize}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:9px 14px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
+#toast.s{opacity:1}
+</style></head><body>
+<header><h1>TTD PDF</h1><p>Gratis. Tanpa iklan, tanpa langganan.</p></header>
+<main>
+<section class="side card">
+<h2>1. Tanda tangan</h2>
+<canvas id="pad"></canvas>
+<div class="row">
+<label>Warna <input type="color" id="col" value="#1a237e"></label>
+<label>Tebal <input type="range" id="wid" min="1" max="8" value="3"></label>
+</div>
+<div class="row">
+<button id="undo">Ulangi</button><button id="clr">Hapus</button><button id="save" class="pri">Simpan</button>
+</div>
+<h2 style="margin-top:16px">Tersimpan</h2>
+<div id="list"></div>
+<p class="hint" id="lh"></p>
+</section>
+<section>
+<div class="card">
+<h2>2. Dokumen</h2>
+<label id="drop" for="file">Ketuk untuk memilih PDF<input id="file" type="file" accept="application/pdf" hidden></label>
+<div id="ctl" hidden>
+<div class="bar" style="margin-top:4px"><span class="hint" style="margin:0">Pilih tanda tangan, lalu ketuk halaman untuk menempel. Geser untuk memindah, tarik titik kanan bawah untuk mengubah ukuran.</span>
+<span style="display:flex;gap:8px"><label class="btn" for="file">Ganti PDF</label><button id="dl" class="pri">Simpan PDF</button></span></div>
+</div>
+<div id="pages"></div>
+</div>
+</section>
+</main>
+<div id="toast"></div>
+<script type="module" src="/src/main.js"></script></body></html>
